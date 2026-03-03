@@ -148,7 +148,7 @@ SENA/
 
 ---
 
-## Reportes
+## Reportes del aplicativo
 
 Disponible para usuarios con permiso de revisión:
 

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Listado de solicitudes{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-list-ul"></i> Solicitudes</h1>
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small">Tipo</label>
+                <select name="tipo" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for t in tipos %}
+                    <option value="{{ t.pk }}" {% if request.GET.tipo == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">Estado</label>
+                <select name="estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    {% for e in estados %}
+                    <option value="{{ e.pk }}" {% if request.GET.estado == e.pk|stringformat:"s" %}selected{% endif %}>{{ e.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                {% if user.puede_ver_todas_solicitudes or user.puede_revisar_solicitudes %}
+                <th>Solicitante</th>
+                {% endif %}
+                <th>Fecha</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in solicitudes %}
+            <tr>
+                <td><code>{{ s.codigo }}</code></td>
+                <td>{{ s.titulo|truncatewords:10 }}</td>
+                <td>{{ s.tipo.nombre }}</td>
+                <td><span class="badge bg-secondary">{{ s.estado.nombre }}</span></td>
+                {% if user.puede_ver_todas_solicitudes or user.puede_revisar_solicitudes %}
+                <td>{{ s.solicitante.get_full_name|default:s.solicitante.username }}</td>
+                {% endif %}
+                <td>{{ s.fecha_creacion|date:"d/m/Y" }}</td>
+                <td>
+                    <a href="{% url 'solicitudes:detail' s.pk %}" class="btn btn-sm btn-outline-primary" title="Ver"><i class="bi bi-eye"></i></a>
+                    {% if s.solicitante_id == user.id and not s.estado.es_final %}
+                    <a href="{% url 'solicitudes:update' s.pk %}" class="btn btn-sm btn-outline-secondary" title="Editar"><i class="bi bi-pencil"></i></a>
+                    {% endif %}
+                    {% if user.puede_cambiar_estado %}
+                    <a href="{% url 'solicitudes:cambio_estado' s.pk %}" class="btn btn-sm btn-outline-success" title="Cambiar estado"><i class="bi bi-arrow-repeat"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted">No hay solicitudes con los filtros aplicados.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.estado %}&estado={{ request.GET.estado }}{% endif %}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Pág. {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.tipo %}&tipo={{ request.GET.tipo }}{% endif %}{% if request.GET.estado %}&estado={{ request.GET.estado }}{% endif %}">Siguiente</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

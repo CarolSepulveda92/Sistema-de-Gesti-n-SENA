@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Eliminar solicitud{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'solicitudes:list' %}">Solicitudes</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'solicitudes:detail' solicitud.pk %}">{{ solicitud.codigo }}</a></li>
+        <li class="breadcrumb-item active">Eliminar</li>
+    </ol>
+</nav>
+<div class="card border-danger">
+    <div class="card-header bg-danger text-white">Confirmar eliminación</div>
+    <div class="card-body">
+        <p>¿Está seguro de que desea eliminar la solicitud <strong>{{ solicitud.codigo }}</strong>?</p>
+        <p class="text-muted">{{ solicitud.titulo|truncatewords:15 }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'solicitudes:detail' solicitud.pk %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

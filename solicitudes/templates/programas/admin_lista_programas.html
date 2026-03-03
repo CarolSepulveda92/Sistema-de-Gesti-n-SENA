@@ -1,0 +1,13 @@
+<h2>Gestión de Programas</h2>
+
+{% for programa in programas %}
+    <div style="border:1px solid #ccc; padding:15px; margin-bottom:10px;">
+        <h3>{{ programa.nombre }}</h3>
+        <p><strong>Inicio:</strong> {{ programa.fecha_inicio }}</p>
+        <p><strong>Cupos:</strong> {{ programa.cupos_disponibles }}</p>
+
+        <a href="{% url 'solicitudes:ver_inscritos_programa' programa.id %}">
+            <button>Ver inscritos</button>
+        </a>
+    </div>
+{% endfor %}

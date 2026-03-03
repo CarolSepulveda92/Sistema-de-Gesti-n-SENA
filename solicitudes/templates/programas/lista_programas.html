@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Gestión de Programas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-mortarboard-fill text-primary"></i> Programas de Formación</h1>
+        <p class="text-muted mb-0">Gestión y seguimiento de todos los programas registrados</p>
+    </div>
+    <a href="{% url 'solicitudes:crear_programa' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Nuevo programa
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <span class="fw-semibold"><i class="bi bi-table"></i> Listado de programas</span>
+        <div class="input-group" style="max-width: 280px;">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="buscador" class="form-control border-start-0 bg-light"
+                placeholder="Buscar programa...">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablaprogramas">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Ficha</th>
+                    <th>Inicio</th>
+                    <th>Fin</th>
+                    <th class="text-center">Cupos</th>
+                    <th class="text-center">Postulados</th>
+                    <th class="text-center">Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for programa in programas %}
+                <tr>
+                    <td><code class="text-primary">{{ programa.codigo|default:"—" }}</code></td>
+                    <td>
+                        <div class="fw-semibold">{{ programa.nombre|truncatechars:45 }}</div>
+                        {% if programa.profesor_encargado %}
+                        <small class="text-muted"><i class="bi bi-person"></i> {{ programa.profesor_encargado }}</small>
+                        {% endif %}
+                    </td>
+                    <td>{{ programa.numero_ficha|default:"—" }}</td>
+                    <td>{% if programa.fecha_inicio %}{{ programa.fecha_inicio|date:"d/m/Y" }}{% else %}<span
+                            class="text-muted">—</span>{% endif %}</td>
+                    <td>{% if programa.fecha_fin %}{{ programa.fecha_fin|date:"d/m/Y" }}{% else %}<span
+                            class="text-muted">—</span>{% endif %}</td>
+                    <td class="text-center">
+                        <span
+                            class="badge {% if programa.cupos_disponibles > 5 %}bg-success{% elif programa.cupos_disponibles > 0 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ programa.cupos_disponibles }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        {% if programa.total_postulados %}
+                        <span class="badge bg-info text-dark">{{ programa.total_postulados }}</span>
+                        {% if programa.postulados_pendientes %}
+                        <span class="badge bg-warning text-dark ms-1">{{ programa.postulados_pendientes }} pend.</span>
+                        {% endif %}
+                        {% else %}
+                        <span class="text-muted">0</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        {% if programa.activo %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Activo</span>
+                        {% else %}
+                        <span class="badge bg-secondary"><i class="bi bi-x-circle"></i> Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <a href="{% url 'solicitudes:ver_inscritos_programa' programa.id %}"
+                            class="btn btn-sm btn-outline-primary" title="Ver postulados">
+                            <i class="bi bi-people"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                        No hay programas registrados aún.
+                        <br>
+                        <a href="{% url 'solicitudes:crear_programa' %}" class="btn btn-primary btn-sm mt-3">
+                            <i class="bi bi-plus-circle"></i> Crear el primero
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if programas %}
+    <div class="card-footer bg-white text-muted small py-2">
+        {{ programas.count }} programa{{ programas.count|pluralize }} registrado{{ programas.count|pluralize }}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('buscador').addEventListener('keyup', function () {
+        const filtro = this.value.toLowerCase();
+        document.querySelectorAll('#tablaprogramas tbody tr').forEach(function (fila) {
+            fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Formación Académica{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'solicitudes:home' %}">Inicio</a></li>
+        <li class="breadcrumb-item active">Formación Académica</li>
+    </ol>
+</nav>
+<h1 class="mb-4"><i class="bi bi-book"></i> Formación Académica</h1>
+<p class="text-muted">Programas de formación en los que estás inscrito, has cursado, cancelado o desertado.</p>
+<div class="table-responsive">
+    <table class="table table-hover table-bordered">
+        <thead class="table-primary">
+            <tr>
+                <th>Nombre del programa</th>
+                <th>Número de ficha</th>
+                <th>Fecha de inscripciones</th>
+                <th>Fecha de inicio del programa</th>
+                <th>Fecha fin</th>
+                <th>Duración del programa</th>
+                <th>Profesor encargado</th>
+                <th>Cupos disponibles</th>
+                <th>Título a obtener al culminar</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for f in formaciones %}
+            <tr>
+                <td>{{ f.programa.nombre }}</td>
+                <td>{{ f.programa.numero_ficha|default:"—" }}</td>
+                <td>{% if f.programa.fecha_inscripciones %}{{ f.programa.fecha_inscripciones|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                <td>{% if f.programa.fecha_inicio %}{{ f.programa.fecha_inicio|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                <td>{% if f.programa.fecha_fin %}{{ f.programa.fecha_fin|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                <td>{{ f.programa.duracion|default:"—" }}</td>
+                <td>{{ f.programa.profesor_encargado|default:"—" }}</td>
+                <td>{{ f.programa.cupos_disponibles|default:"—" }}</td>
+                <td>{{ f.programa.titulo_obtener|default:"—" }}</td>
+                <td>
+                    {% if f.estado == 'POST' %}
+                    <span class="badge bg-info">Postulada</span>
+                    {% elif f.estado == 'CUR' %}
+                    <span class="badge bg-primary">Cursando</span>
+                    {% elif f.estado == 'TER' %}
+                    <span class="badge bg-success">Terminada</span>
+                    {% elif f.estado == 'CAN' %}
+                    <span class="badge bg-secondary">Cancelada</span>
+                    {% elif f.estado == 'DES' %}
+                    <span class="badge bg-warning text-dark">Desertó</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ f.get_estado_display }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="10" class="text-center text-muted py-4">
+                    No tienes programas de formación registrados. Las inscripciones son gestionadas por el área administrativa.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if page_obj.paginator.num_pages > 1 %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">Pág. {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+<a href="{% url 'solicitudes:home' %}" class="btn btn-secondary mt-2">Volver al inicio</a>
+{% endblock %}

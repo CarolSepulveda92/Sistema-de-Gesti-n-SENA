@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ solicitud.codigo }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'solicitudes:list' %}">Solicitudes</a></li>
+        <li class="breadcrumb-item active">{{ solicitud.codigo }}</li>
+    </ol>
+</nav>
+<h1 class="mb-4">{{ solicitud.titulo }}</h1>
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Detalle</span>
+                <span class="badge rounded-pill" style="background-color: {{ solicitud.estado.color }}">{{ solicitud.estado.nombre }}</span>
+            </div>
+            <div class="card-body">
+                <p><strong>Código:</strong> <code>{{ solicitud.codigo }}</code></p>
+                <p><strong>Tipo:</strong> {{ solicitud.tipo.nombre }}</p>
+                <p><strong>Descripción:</strong></p>
+                <p class="text-muted">{{ solicitud.descripcion|linebreaks }}</p>
+                {% if solicitud.archivo_adjunto %}
+                <p><strong>Adjunto:</strong> <a href="{{ solicitud.archivo_adjunto.url }}" target="_blank"><i class="bi bi-file-earmark-arrow-down"></i> Descargar</a></p>
+                {% endif %}
+                <p class="small text-muted mb-0">Creada: {{ solicitud.fecha_creacion|date:"d/m/Y H:i" }} &middot; Actualizada: {{ solicitud.fecha_actualizacion|date:"d/m/Y H:i" }}</p>
+            </div>
+        </div>
+        {% if user.puede_revisar_solicitudes and solicitud.observaciones_internas %}
+        <div class="card mb-3 border-warning">
+            <div class="card-header bg-warning text-dark">Observaciones internas</div>
+            <div class="card-body">{{ solicitud.observaciones_internas|linebreaks }}</div>
+        </div>
+        {% endif %}
+        <div class="card mb-3">
+            <div class="card-header"><i class="bi bi-clock-history"></i> Trazabilidad de cambios de estado</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for t in solicitud.trazabilidad.all %}
+                    <li class="list-group-item">
+                        <strong>{{ t.fecha|date:"d/m/Y H:i" }}</strong>
+                        {% if t.estado_anterior %}{{ t.estado_anterior.nombre }}{% else %}—{% endif %}
+                        <i class="bi bi-arrow-right"></i>
+                        {{ t.estado_nuevo.nombre }}
+                        {% if t.usuario %} por {{ t.usuario.get_full_name|default:t.usuario.username }}{% endif %}
+                        {% if t.observacion %}<br><small class="text-muted">{{ t.observacion }}</small>{% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted">Sin cambios de estado registrados.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">Solicitante</div>
+            <div class="card-body">
+                <p class="mb-0">{{ solicitud.solicitante.get_full_name|default:solicitud.solicitante.username }}</p>
+                <small class="text-muted">{{ solicitud.solicitante.get_rol_display }}</small>
+            </div>
+        </div>
+        {% if solicitud.revisado_por %}
+        <div class="card mb-3">
+            <div class="card-header">Última revisión</div>
+            <div class="card-body">
+                <p class="mb-0">{{ solicitud.revisado_por.get_full_name|default:solicitud.revisado_por.username }}</p>
+                <small class="text-muted">{{ solicitud.fecha_revision|date:"d/m/Y H:i" }}</small>
+            </div>
+        </div>
+        {% endif %}
+        <div class="d-grid gap-2">
+            {% if solicitud.solicitante_id == user.id and not solicitud.estado.es_final %}
+            <a href="{% url 'solicitudes:update' solicitud.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Editar</a>
+            <a href="{% url 'solicitudes:delete' solicitud.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Eliminar</a>
+            {% endif %}
+            {% if puede_cambiar_estado %}
+            <a href="{% url 'solicitudes:cambio_estado' solicitud.pk %}" class="btn btn-success"><i class="bi bi-arrow-repeat"></i> Cambiar estado</a>
+            {% endif %}
+            <a href="{% url 'solicitudes:list' %}" class="btn btn-secondary">Volver al listado</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

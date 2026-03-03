@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Programas de Formación{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1"><i class="bi bi-mortarboard-fill text-primary"></i> Programas de Formación</h1>
+        <p class="text-muted mb-0">Programas disponibles para postulación</p>
+    </div>
+</div>
+
+<div class="row">
+    {% for programa in programas %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">{{ programa.nombre }}</h5>
+                {% if programa.descripcion %}
+                <p class="text-muted small">{{ programa.descripcion|truncatechars:100 }}</p>
+                {% endif %}
+                <ul class="list-unstyled small mb-3">
+                    {% if programa.profesor_encargado %}
+                    <li><i class="bi bi-person text-primary"></i> {{ programa.profesor_encargado }}</li>
+                    {% endif %}
+                    {% if programa.fecha_inicio %}
+                    <li><i class="bi bi-calendar-event text-primary"></i> Inicio: {{ programa.fecha_inicio|date:"d/m/Y" }}</li>
+                    {% endif %}
+                    {% if programa.fecha_fin %}
+                    <li><i class="bi bi-calendar-check text-primary"></i> Fin: {{ programa.fecha_fin|date:"d/m/Y" }}</li>
+                    {% endif %}
+                    {% if programa.duracion %}
+                    <li><i class="bi bi-clock text-primary"></i> {{ programa.duracion }}</li>
+                    {% endif %}
+                    {% if programa.titulo_obtener %}
+                    <li><i class="bi bi-award text-primary"></i> {{ programa.titulo_obtener }}</li>
+                    {% endif %}
+                </ul>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="badge {% if programa.cupos_disponibles > 5 %}bg-success{% elif programa.cupos_disponibles > 0 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                        <i class="bi bi-people"></i> {{ programa.cupos_disponibles }} cupos
+                    </span>
+
+                    {% if programa.id in inscritos_ids %}
+                        {% for formacion in request.user.formaciones_academicas.all %}
+                            {% if formacion.programa.id == programa.id %}
+                                {% if formacion.estado == 'CUR' %}
+                                    <a href="{% url 'solicitudes:descargar_certificado' formacion.id %}"
+                                       class="btn btn-success btn-sm">
+                                        <i class="bi bi-file-earmark-pdf"></i> Descargar certificado
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-clock"></i> {{ formacion.get_estado_display }}
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    {% elif programa.cupos_disponibles > 0 %}
+                        <a href="{% url 'solicitudes:inscribirse_programa' programa.id %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-send"></i> Postularme
+                        </a>
+                    {% else %}
+                        <span class="badge bg-secondary">Sin cupos</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-inbox display-4 d-block mb-3"></i>
+            No hay programas disponibles en este momento.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

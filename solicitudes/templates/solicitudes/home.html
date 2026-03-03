@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Inicio{% endblock %}
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-house-door"></i> Inicio</h1>
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <h5 class="card-title text-primary">Total solicitudes</h5>
+                <p class="display-6 mb-0">{{ total_solicitudes }}</p>
+            </div>
+        </div>
+    </div>
+    {% if por_estado %}
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Por estado</div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for item in por_estado %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ item.estado__nombre|default:"Sin estado" }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ item.total }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+<h5>Últimas solicitudes</h5>
+<div class="table-responsive">
+    <table class="table table-hover table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Código</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+                {% if user.puede_ver_todas_solicitudes or user.puede_revisar_solicitudes %}
+                <th>Solicitante</th>
+                {% endif %}
+                <th>Fecha</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in solicitudes %}
+            <tr>
+                <td><code>{{ s.codigo }}</code></td>
+                <td>{{ s.titulo|truncatewords:8 }}</td>
+                <td>{{ s.tipo.nombre }}</td>
+                <td><span class="badge bg-secondary">{{ s.estado.nombre }}</span></td>
+                {% if user.puede_ver_todas_solicitudes or user.puede_revisar_solicitudes %}
+                <td>{{ s.solicitante.get_full_name|default:s.solicitante.username }}</td>
+                {% endif %}
+                <td>{{ s.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                <td>
+                    <a href="{% url 'solicitudes:detail' s.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted">No hay solicitudes.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<p class="mt-2">
+    <a href="{% url 'solicitudes:list' %}" class="btn btn-primary">Ver todas las solicitudes</a>
+</p>
+{% endblock %}

@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Postulados — {{ programa.nombre }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{% url 'solicitudes:lista_programas_admin' %}" class="text-muted text-decoration-none small">
+            <i class="bi bi-arrow-left"></i> Volver a programas
+        </a>
+        <h1 class="mb-1 mt-1"><i class="bi bi-people-fill text-primary"></i> Postulados</h1>
+        <p class="text-muted mb-0">{{ programa.nombre }}</p>
+    </div>
+    <div class="text-end">
+        {% if programa.numero_ficha %}
+        <span class="badge bg-light text-dark border"><i class="bi bi-hash"></i> Ficha {{ programa.numero_ficha
+            }}</span>
+        {% endif %}
+        <span class="badge {% if programa.activo %}bg-success{% else %}bg-secondary{% endif %} ms-1">
+            {% if programa.activo %}Activo{% else %}Inactivo{% endif %}
+        </span>
+    </div>
+</div>
+
+<!-- Info del programa -->
+<div class="row mb-4">
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-primary">{{ inscritos.count }}</div>
+                <div class="text-muted small">Total postulados</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-success">{{ programa.cupos_disponibles }}</div>
+                <div class="text-muted small">Cupos disponibles</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-info">
+                    {{ programa.fecha_inicio|date:"d/m/Y"|default:"—" }}
+                </div>
+                <div class="text-muted small">Fecha de inicio</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card border-0 shadow-sm text-center h-100">
+            <div class="card-body">
+                <div class="display-6 fw-bold text-warning">
+                    {{ programa.fecha_fin|date:"d/m/Y"|default:"—" }}
+                </div>
+                <div class="text-muted small">Fecha de fin</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de postulados -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <span class="fw-semibold"><i class="bi bi-table"></i> Lista de postulados</span>
+        <div class="input-group" style="max-width: 280px;">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="buscador" class="form-control border-start-0 bg-light" placeholder="Buscar...">
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="tablainscritos">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Nombre completo</th>
+                    <th>Documento</th>
+                    <th>Rol</th>
+                    <th class="text-center">Estado postulación</th>
+                    <th>Fecha postulación</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inscripcion in inscritos %}
+                <tr>
+                    <td class="text-muted">{{ forloop.counter }}</td>
+                    <td>
+                        <div class="fw-semibold">
+                            {{ inscripcion.estudiante.get_full_name|default:inscripcion.estudiante.username }}
+                        </div>
+                        <small class="text-muted">{{ inscripcion.estudiante.username }}</small>
+                    </td>
+                    <td>
+                        {% if inscripcion.estudiante.documento %}
+                        <code>{{ inscripcion.estudiante.documento }}</code>
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">
+                            {{ inscripcion.estudiante.get_rol_display }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        {% if inscripcion.estado == 'POST' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-clock"></i> Postulado</span>
+                        {% elif inscripcion.estado == 'CUR' %}
+                        <span class="badge bg-success"><i class="bi bi-play-circle"></i> Cursando</span>
+                        {% elif inscripcion.estado == 'TER' %}
+                        <span class="badge bg-primary"><i class="bi bi-check-circle"></i> Terminado</span>
+                        {% elif inscripcion.estado == 'CAN' %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Cancelado</span>
+                        {% elif inscripcion.estado == 'DES' %}
+                        <span class="badge bg-secondary"><i class="bi bi-dash-circle"></i> Desertó</span>
+                        {% elif inscripcion.estado == 'NAP' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-slash-circle"></i> No apto</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ inscripcion.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#modalEstado" data-id="{{ inscripcion.id }}"
+                            data-nombre="{{ inscripcion.estudiante.get_full_name|default:inscripcion.estudiante.username }}"
+                            data-programa="{{ programa.nombre }}">
+                            <i class="bi bi-pencil-square"></i> Cambiar
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                        No hay postulados en este programa aún.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if inscritos %}
+    <div class="card-footer bg-white text-muted small py-2">
+        {{ inscritos.count }} postulado{{ inscritos.count|pluralize }}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal cambio de estado -->
+<div class="modal fade" id="modalEstado" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-pencil-square"></i> Cambiar estado de postulación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" id="formEstado" action="">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <p class="mb-1 text-muted small">Estudiante</p>
+                        <p class="fw-semibold mb-0" id="modalNombre"></p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="mb-1 text-muted small">Programa</p>
+                        <p class="fw-semibold mb-0" id="modalPrograma"></p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nuevo estado</label>
+                        <select name="estado" class="form-select">
+                            <option value="CUR">✅ Cursando (Aceptado)</option>
+                            <option value="NAP">❌ No apto</option>
+                            <option value="CAN">🚫 Cancelado</option>
+                            <option value="DES">🔴 Desertó</option>
+                            <option value="TER">🎓 Terminado</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-bell">El estudiante recibirá una notificación interna</i>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Guardar cambio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Buscador
+    document.getElementById('buscador').addEventListener('keyup', function () {
+        const filtro = this.value.toLowerCase();
+        document.querySelectorAll('#tablainscritos tbody tr').forEach(function (fila) {
+            fila.style.display = fila.textContent.toLowerCase().includes(filtro) ? '' : 'none';
+        });
+    });
+
+    // Modal: cargar datos del estudiante y construir la URL de acción
+    document.getElementById('modalEstado').addEventListener('show.bs.modal', function (e) {
+        const btn = e.relatedTarget;
+        const id = btn.getAttribute('data-id');
+        const nombre = btn.getAttribute('data-nombre');
+        const programa = btn.getAttribute('data-programa');
+
+        document.getElementById('modalNombre').textContent = nombre;
+        document.getElementById('modalPrograma').textContent = programa;
+        document.getElementById('formEstado').action = `/inscripciones/${id}/cambiar-estado/`;
+    });
+</script>
+{% endblock %}
